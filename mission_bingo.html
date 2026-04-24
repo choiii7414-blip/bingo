@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>경북대학교 탐방 미션 빙고</title>
+  <style>
+    body {
+      font-family: "Pretendard", Arial, sans-serif;
+      background: #f7f7f7;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #b00020;
+    }
+
+    .bingo-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 900px;
+      margin: 20px auto;
+    }
+
+    .cell {
+      background: white;
+      border: 3px solid #333;
+      border-radius: 12px;
+      padding: 15px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.3s;
+    }
+
+    .cell.completed {
+      background: #ffe066;
+      border-color: #f59f00;
+    }
+
+    .mission-number {
+      font-weight: bold;
+      color: #b00020;
+      margin-bottom: 8px;
+    }
+
+    .question {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    input {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+    }
+
+    button {
+      margin-top: 8px;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: #b00020;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #870019;
+    }
+
+    #message {
+      margin: 20px auto;
+      padding: 15px;
+      max-width: 700px;
+      background: white;
+      border-radius: 10px;
+      font-weight: bold;
+      min-height: 24px;
+    }
+
+    .bingo-line {
+      outline: 5px solid #ffd43b;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>경북대학교 캠퍼스 탐방 미션 빙고</h1>
+  <p>각 미션의 정답을 입력하고 확인 버튼을 누르세요. 정답이면 칸이 채워집니다.</p>
+
+  <div id="message">미션을 시작해 보세요!</div>
+
+  <div class="bingo-board" id="board"></div>
+
+  <script>
+    const missions = [
+      { q: "경북대학교의 영문 약자는?", a: "KNU" },
+      { q: "경북대학교 본관 앞에서 볼 수 있는 대표 상징물은?", a: "시계탑" },
+      { q: "대학생들이 책을 빌리거나 공부하는 대표 공간은?", a: "도서관" },
+      { q: "캠퍼스 안에서 학생들이 식사를 하는 곳은?", a: "학생식당" },
+
+      { q: "경북대학교의 상징 동물은?", a: "호랑이" },
+      { q: "대학에서 전공 수업을 듣는 기본 단위는?", a: "학과" },
+      { q: "대학교에서 학생들이 자율적으로 참여하는 모임은?", a: "동아리" },
+      { q: "경북대학교가 위치한 도시는?", a: "대구" },
+
+      { q: "대학교에서 책, 논문, 자료를 검색할 수 있는 곳은?", a: "도서관" },
+      { q: "대학 입학 후 자신의 전공을 더 깊이 배우는 과정은?", a: "전공" },
+      { q: "경북대학교 캠퍼스에서 가장 인상 깊었던 장소를 한 단어로 적으세요.", a: "보너스" },
+      { q: "대학 탐방 중 만난 선배에게 물어볼 수 있는 질문은?", a: "보너스" },
+
+      { q: "경북대학교의 대표 색상 중 하나는?", a: "빨강" },
+      { q: "대학교에서 진로와 취업을 돕는 부서는?", a: "취업지원센터" },
+      { q: "대학에서 강의를 듣는 공간은?", a: "강의실" },
+      { q: "오늘 탐방을 통해 새롭게 알게 된 것을 한 단어로 적으세요.", a: "보너스" }
+    ];
+
+    const board = document.getElementById("board");
+    const message = document.getElementById("message");
+    const completed = Array(16).fill(false);
+
+    missions.forEach((mission, index) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.id = `cell-${index}`;
+
+      cell.innerHTML = `
+        <div>
+          <div class="mission-number">미션 ${index + 1}</div>
+          <div class="question">${mission.q}</div>
+        </div>
+        <div>
+          <input type="text" id="answer-${index}" placeholder="답 입력">
+          <button onclick="checkAnswer(${index})">확인</button>
+        </div>
+      `;
+
+      board.appendChild(cell);
+    });
+
+    function checkAnswer(index) {
+      const input = document.getElementById(`answer-${index}`);
+      const userAnswer = input.value.trim().replace(/\s/g, "");
+      const correctAnswer = missions[index].a.replace(/\s/g, "");
+
+      if (missions[index].a === "보너스" || userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+        completed[index] = true;
+        document.getElementById(`cell-${index}`).classList.add("completed");
+        input.disabled = true;
+        message.textContent = `미션 ${index + 1} 성공! 빙고를 완성해 보세요.`;
+        checkBingo();
+      } else {
+        message.textContent = `미션 ${index + 1} 오답입니다. 다시 생각해 보세요.`;
+      }
+    }
+
+    function checkBingo() {
+      const lines = [
+        [0,1,2,3], [4,5,6,7], [8,9,10,11], [12,13,14,15],
+        [0,4,8,12], [1,5,9,13], [2,6,10,14], [3,7,11,15],
+        [0,5,10,15], [3,6,9,12]
+      ];
+
+      let bingoCount = 0;
+
+      document.querySelectorAll(".cell").forEach(cell => {
+        cell.classList.remove("bingo-line");
+      });
+
+      lines.forEach(line => {
+        if (line.every(i => completed[i])) {
+          bingoCount++;
+          line.forEach(i => {
+            document.getElementById(`cell-${i}`).classList.add("bingo-line");
+          });
+        }
+      });
+
+      if (completed.every(v => v)) {
+        message.textContent = "🎉 모든 미션 완료! 경북대학교 탐방 미션을 완성했습니다!";
+      } else if (bingoCount > 0) {
+        message.textContent = `🎉 빙고 달성! 현재 ${bingoCount}빙고입니다.`;
+      }
+    }
+  </script>
+</body>
+</html>
